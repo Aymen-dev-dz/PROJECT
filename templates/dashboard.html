@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div
+    style="background: linear-gradient(135deg, var(--primary) 0%, #4338ca 100%); padding: 2.5rem; border-radius: 30px; color: white; margin-bottom: 2rem; box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2); position: relative; overflow: hidden;">
+    <div style="position: relative; z-index: 2;">
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem; font-weight: 700;">Welcome back, {{ current_user.username
+            }}! 👋</h1>
+        <p style="opacity: 0.9; font-size: 1.1rem; max-width: 600px;">Here is the performance of your active projects
+            and tasks for today.</p>
+    </div>
+    <i class="fas fa-rocket"
+        style="position: absolute; right: -20px; bottom: -20px; font-size: 15rem; color: rgba(255,255,255,0.05); transform: rotate(-15deg);"></i>
+</div>
+
+<!-- Metrics Cards -->
+<div class="metrics-grid">
+    <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(99, 102, 241, 0.1); color: var(--primary);">
+            <i class="fas fa-briefcase"></i>
+        </div>
+        <div class="metric-info">
+            <h3>{{ total_p }}</h3>
+            <p>Total Projects</p>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-success);">
+            <i class="fas fa-play-circle"></i>
+        </div>
+        <div class="metric-info">
+            <h3>{{ en_cours }}</h3>
+            <p>In Progress</p>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-warning);">
+            <i class="fas fa-check-double"></i>
+        </div>
+        <div class="metric-info">
+            <h3>{{ termines }}</h3>
+            <p>Completed</p>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="metric-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--accent-danger);">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="metric-info">
+            <h3>{{ retards }}</h3>
+            <p>Delayed</p>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-top: 2rem;">
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="font-weight: 700;"><i class="fas fa-chart-line" style="color: var(--primary);"></i> Project
+                Progress</h3>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Real-time tracking</span>
+        </div>
+        <div id="bar-chart" style="height: 400px;"></div>
+    </div>
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="font-weight: 700;"><i class="fas fa-tasks" style="color: var(--primary);"></i> Task Status</h3>
+        </div>
+        <div id="pie-chart" style="height: 400px;"></div>
+    </div>
+</div>
+
+<script>
+    var barData = {{ chart_bar | safe }};
+    var pieData = {{ chart_pie | safe }};
+
+    var layout = {
+        margin: { t: 20, b: 40, l: 40, r: 20 },
+        font: { family: 'Outfit, sans-serif' },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+    };
+
+    Plotly.newPlot('bar-chart', barData.data, barData.layout);
+    Plotly.newPlot('pie-chart', pieData.data, pieData.layout);
+</script>
+
+<style>
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .metric-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+        transition: 0.3s;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+    }
+
+    .metric-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .metric-info h3 {
+        font-size: 1.8rem;
+        margin: 0;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+
+    .metric-info p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+</style>
+{% endblock %}

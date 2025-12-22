@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Tasks{% endblock %}
+
+{% block scripts %}
+<script>
+    document.querySelector('.search-container input').addEventListener('keyup', function (e) {
+        let term = e.target.value.toLowerCase();
+        document.querySelectorAll('tbody tr').forEach(row => {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(term) ? '' : 'none';
+        });
+    });
+
+    function confirmTaskDelete(url) {
+        Swal.fire({
+            title: 'Delete task?',
+            text: "This action cannot be undone.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Delete',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = url;
+            }
+        })
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-check-double"></i> Task Management</h1>
+    <button class="btn btn-primary" onclick="openModal('addTaskModal')">
+        <i class="fas fa-plus"></i> New Task
+    </button>
+</div>
+
+<div class="glass-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Task</th>
+                <th>Project</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Deadline</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tasks %}
+            <tr>
+                <td>{{ t.name }}</td>
+                <td>{{ t.project.name }}</td>
+                <td>
+                    {% if t.priority == 'High' %}
+                    <span style="color: var(--accent-danger); font-weight: 600;"><i class="fas fa-angle-double-up"></i>
+                        High</span>
+                    {% elif t.priority == 'Medium' %}
+                    <span style="color: var(--accent-warning); font-weight: 600;"><i class="fas fa-equals"></i>
+                        Medium</span>
+                    {% else %}
+                    <span style="color: var(--accent-success); font-weight: 600;"><i class="fas fa-angle-down"></i>
+                        Low</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <select onchange="window.location.href='/task/status/{{ t.id }}?status='+this.value">
+                        <option value="To Do" {% if t.status=='To Do' %}selected{% endif %}>To Do</option>
+                        <option value="In Progress" {% if t.status=='In Progress' %}selected{% endif %}>In Progress
+                        </option>
+                        <option value="Completed" {% if t.status=='Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                </td>
+                <td>
+                    {{ t.deadline }}
+                    {% if t.status != 'Completed' and t.deadline < today %} <br><small
+                            style="color: var(--accent-danger); font-weight: bold;">LATE</small>
+                        {% endif %}
+                </td>
+                <td>
+                    <button onclick="confirmTaskDelete('{{ url_for('delete_task', id=t.id) }}')"
+                        style="background:none; border:none; color: var(--accent-danger); cursor:pointer;"><i
+                            class="fas fa-trash"></i></button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Add Task -->
+<div id="addTaskModal" class="modal">
+    <div class="modal-content">
+        <h2>New Task</h2><br>
+        <form action="{{ url_for('tasks') }}" method="POST">
+            <div style="margin-bottom: 1rem;">
+                <label>Task name</label><br>
+                <input type="text" name="name" required
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label>Project</label><br>
+                <select name="project_id" required
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    {% for p in projects %}
+                    <option value="{{ p.id }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div>
+                    <label>Priority</label><br>
+                    <select name="priority"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Status</label><br>
+                    <select name="status"
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="To Do">To Do</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label>Deadline</label><br>
+                <input type="date" name="deadline" required
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            </div>
+            <div style="text-align: right; gap: 10px; display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-outline" onclick="closeModal('addTaskModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

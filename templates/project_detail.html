@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Project Details{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-info-circle"></i> Project Details</h1>
+    <a href="{{ url_for('projects') }}" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back to List</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+    <!-- Side Info -->
+    <div class="glass-card">
+        <h2 style="font-weight: 700; margin-bottom: 1.5rem;">{{ project.name }}</h2>
+        <div style="margin-bottom: 2rem;">
+            {% set b_class = 'badge-encours' %}
+            {% if project.status == 'Completed' %}{% set b_class = 'badge-termine' %}
+            {% elif project.status == 'Delayed' %}{% set b_class = 'badge-retard' %}{% endif %}
+            <span class="badge {{ b_class }}" style="font-size: 1rem; padding: 8px 16px;">{{ project.status }}</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-user-tie" style="color: var(--primary); font-size: 1.2rem; width: 25px;"></i>
+                <div>
+                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Manager</p>
+                    <p style="margin: 0; font-weight: 600;">{{ project.manager }}</p>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-calendar-alt" style="color: var(--primary); font-size: 1.2rem; width: 25px;"></i>
+                <div>
+                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Timeline</p>
+                    <p style="margin: 0; font-weight: 600;">{{ project.start_date }} → {{ project.end_date }}</p>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <i class="fas fa-chart-pie" style="color: var(--primary); font-size: 1.2rem; width: 25px;"></i>
+                <div>
+                    <p style="margin: 0; font-size: 0.8rem; color: var(--text-muted);">Overall Progress</p>
+                    <p style="margin: 0; font-weight: 600;">{{ project.progress }}%</p>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 2rem 0;">
+        <h4 style="margin-bottom: 10px;">Description</h4>
+        <p style="color: var(--text-muted); line-height: 1.6;">{{ project.description }}</p>
+    </div>
+
+    <!-- Project Tasks -->
+    <div class="glass-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 style="font-weight: 700;">Resource Tasks</h3>
+            <span class="badge badge-encours">{{ project.tasks|length }} Total</span>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Task Name</th>
+                    <th>Status</th>
+                    <th>Deadline</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in project.tasks %}
+                <tr>
+                    <td><strong>{{ t.name }}</strong></td>
+                    <td>
+                        <span
+                            class="badge {% if t.status=='Completed' %}badge-termine{% else %}badge-encours{% endif %}">
+                            {{ t.status }}
+                        </span>
+                    </td>
+                    <td>{{ t.deadline }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if not project.tasks %}
+        <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+            <i class="fas fa-tasks" style="font-size: 3rem; opacity: 0.2; margin-bottom: 1rem;"></i>
+            <p>No tasks associated with this project yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

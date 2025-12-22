@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% block title %}Kanban{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-columns"></i> Kanban Board</h1>
+</div>
+
+<div class="kanban-container">
+    <!-- To Do -->
+    <div class="kanban-column">
+        <div class="kanban-header">
+            <h3><i class="fas fa-list-ul" style="color: #64748b;"></i> TO DO</h3>
+            <span class="count">{{ todo|length }}</span>
+        </div>
+        <div class="kanban-cards">
+            {% for t in todo %}
+            <div class="kanban-card">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary);">{{ t.project.name
+                        }}</span>
+                    <span style="font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; background: #f1f5f9;">{{
+                        t.priority }}</span>
+                </div>
+                <strong>{{ t.name }}</strong>
+                <div style="margin-top: 10px; font-size: 0.75rem; color: var(--text-muted);">
+                    <i class="far fa-calendar-alt"></i> {{ t.deadline }}
+                </div>
+                <div class="kanban-actions">
+                    <a href="{{ url_for('update_task_status', id=t.id, status='In Progress', next=url_for('kanban')) }}"
+                        class="btn-sm">Start <i class="fas fa-play"></i></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- In Progress -->
+    <div class="kanban-column">
+        <div class="kanban-header">
+            <h3><i class="fas fa-spinner" style="color: var(--primary);"></i> IN PROGRESS</h3>
+            <span class="count">{{ doing|length }}</span>
+        </div>
+        <div class="kanban-cards">
+            {% for t in doing %}
+            <div class="kanban-card" style="border-left: 4px solid var(--primary);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary);">{{ t.project.name
+                        }}</span>
+                    <span
+                        style="font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; background: #e0e7ff; color: var(--primary);">{{
+                        t.priority }}</span>
+                </div>
+                <strong>{{ t.name }}</strong>
+                <div style="margin-top: 10px; font-size: 0.75rem; color: var(--text-muted);">
+                    <i class="far fa-calendar-alt"></i> {{ t.deadline }}
+                </div>
+                <div class="kanban-actions">
+                    <a href="{{ url_for('update_task_status', id=t.id, status='To Do', next=url_for('kanban')) }}"
+                        class="btn-sm btn-outline">Back</a>
+                    <a href="{{ url_for('update_task_status', id=t.id, status='Completed', next=url_for('kanban')) }}"
+                        class="btn-sm">Finish <i class="fas fa-check"></i></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Done -->
+    <div class="kanban-column">
+        <div class="kanban-header">
+            <h3><i class="fas fa-check-circle" style="color: var(--accent-success);"></i> COMPLETED</h3>
+            <span class="count">{{ done|length }}</span>
+        </div>
+        <div class="kanban-cards">
+            {% for t in done %}
+            <div class="kanban-card" style="opacity: 0.8; border-left: 4px solid var(--accent-success);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--accent-success);">{{ t.project.name
+                        }}</span>
+                    <span
+                        style="font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; background: #dcfce7; color: #15803d;">{{
+                        t.priority }}</span>
+                </div>
+                <strong style="text-decoration: line-through; color: var(--text-muted);">{{ t.name }}</strong>
+                <div class="kanban-actions">
+                    <a href="{{ url_for('update_task_status', id=t.id, status='In Progress', next=url_for('kanban')) }}"
+                        class="btn-sm btn-outline">Reopen</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .kanban-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        height: calc(100vh - 200px);
+    }
+
+    .kanban-column {
+        background: #f8fafc;
+        border-radius: 20px;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .kanban-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding: 0 0.5rem;
+    }
+
+    .kanban-header h3 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #475569;
+        margin: 0;
+    }
+
+    .count {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .kanban-cards {
+        flex-grow: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .kanban-card {
+        background: white;
+        padding: 1.25rem;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f1f5f9;
+    }
+
+    .btn-sm {
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--primary);
+        color: white;
+        transition: 0.2s;
+    }
+
+    .btn-outline {
+        background: transparent;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+    }
+
+    .kanban-actions {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+</style>
+{% endblock %}
